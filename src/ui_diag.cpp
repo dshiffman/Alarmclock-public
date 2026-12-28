@@ -19,7 +19,7 @@ static const lv_color_t kAccent = lv_color_hex(0xFFB547);
 static lv_obj_t *s_root, *s_report, *s_touch, *s_dot;
 static int s_brightness = -1;
 static uint32_t s_last_report_ms = 0;
-static char s_buf[768];
+static char s_buf[1024];
 
 static lv_obj_t *label(lv_obj_t *parent, const lv_font_t *font, lv_color_t color, const char *text) {
   lv_obj_t *l = lv_label_create(parent);

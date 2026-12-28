@@ -64,13 +64,19 @@ void diag_report(char *out, size_t len) {
   else
     ADD("WiFi: not connected\n");
 
+  if (display_feed_guard_on())
+    ADD("Screen feed: guard on, %lu fixes, %lu late frames\n", (unsigned long)display_feed_fixes(),
+        (unsigned long)display_late_frames());
+  else
+    ADD("Screen feed: guard OFF (see serial log)\n");
+
   ADD("Memory: heap %u KB free (lowest %u), PSRAM %u KB free, up %lu min",
       (unsigned)(ESP.getFreeHeap() / 1024), (unsigned)(ESP.getMinFreeHeap() / 1024),
       (unsigned)(ESP.getFreePsram() / 1024), (unsigned long)(millis() / 60000));
 }
 
 void diag_print() {
-  static char buf[768];
+  static char buf[1024];
   diag_report(buf, sizeof(buf));
   Serial.println("---- diagnostics ----");
   Serial.println(buf);

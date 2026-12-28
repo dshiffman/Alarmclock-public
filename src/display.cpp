@@ -24,6 +24,20 @@ static Arduino_ESP32RGBPanel *s_panel = new Arduino_ESP32RGBPanel(
     1 /* pclk_active_neg */, LCD_PCLK_HZ, false /* useBigEndian */, 0 /* de_idle_high */, 0 /* pclk_idle_high */,
     kBounceBufferPx);
 
+// Arduino_GFX keeps the panel's driver handle private; this standard C++ idiom reads it without
+// changing the library (needed for the feed guard below).
+template <typename Tag, typename Tag::type M>
+struct PrivateMember {
+  friend typename Tag::type get(Tag) { return M; }
+};
+struct PanelHandleTag {
+  typedef esp_lcd_panel_handle_t Arduino_ESP32RGBPanel::*type;
+  friend type get(PanelHandleTag);
+};
+template struct PrivateMember<PanelHandleTag, &Arduino_ESP32RGBPanel::_panel_handle>;
+
+static void feed_guard_install();  // keeps the screen feed in step; see below
+
 static Arduino_RGB_Display *s_gfx =
     new Arduino_RGB_Display(LCD_WIDTH, LCD_HEIGHT, s_panel, 0 /* rotation */, true /* auto_flush */);
 
@@ -137,6 +151,7 @@ bool display_init() {
     return false;
   }
   s_gfx->fillScreen(RGB565_BLACK);
+  feed_guard_install();
 
   // GT911 starts Wire on the shared I2C pins.
   s_touch.begin();
@@ -187,6 +202,96 @@ uint32_t display_ms_since_touch() { return millis() - s_last_touch_ms; }
 void display_poke() { s_last_touch_ms = millis(); }
 
 void display_set_dimmed(bool dimmed) { s_dimmed = dimmed; }
+
+// ---------- keeping the screen feed in step ----------
+// The panel is fed from the picture in PSRAM through two small "bounce" buffers in internal RAM,
+// taking turns: while the panel reads one, the chip refills the other. The driver picks which one
+// to refill from a running count of "buffer finished" signals: even count, buffer 0; odd, buffer 1.
+// Each frame is 48 buffers, so the count stays in step... until two signals arrive so close
+// together that they count as one (the chip can't take them while it writes to flash, for
+// instance). Then the count is off by one for good: the chip refills the buffer the panel is
+// reading, and the first few dozen pixels of every 10th line show a line from further up. That is
+// the "scraps on the left edge" glitch (photo 28 Dec), and why only a restart cleared it.
+// This framework build sets CONFIG_LCD_RGB_RESTART_IN_VSYNC, which restarts the feed every frame
+// but never resets that count (and makes esp_lcd_rgb_panel_restart(), tried 24 Nov, do nothing
+// more). Without that setting the driver zeroes the count each frame. We do the same, from the
+// end-of-frame callback, which runs just before the driver restarts the feed for the next frame.
+//
+// The count lives in the driver's private panel struct. We find it once at start-up from fields we
+// can check (the frame buffer address and sizes), confirm it's the counter by watching it climb,
+// and leave the guard off (and say so in the diagnostics) if anything doesn't match.
+static volatile size_t *s_eof_count = nullptr;  // the driver's bb_eof_count
+static size_t s_eof_expected = 0;               // buffers per frame (48)
+static volatile uint32_t s_feed_fixes = 0;      // frames that would have knocked the count out of step
+static volatile uint32_t s_late_frames = 0;     // frames that didn't get every buffer on time
+
+static IRAM_ATTR bool on_vsync(esp_lcd_panel_handle_t, const esp_lcd_rgb_panel_event_data_t *, void *) {
+  const size_t n = *s_eof_count;
+  if (n != s_eof_expected) s_late_frames = s_late_frames + 1;
+  if (n & 1) s_feed_fixes = s_feed_fixes + 1;
+  *s_eof_count = 0;  // same as the driver does when it isn't built with RESTART_IN_VSYNC
+  return false;
+}
+
+static void feed_guard_install() {
+  esp_lcd_panel_handle_t h = s_panel->*get(PanelHandleTag());
+  void *fb = nullptr;
+  if (!h || esp_lcd_rgb_panel_get_frame_buffer(h, 1, &fb) != ESP_OK || !fb) {
+    Serial.println("[display] feed guard: no panel");
+    return;
+  }
+  const size_t fb_size = LCD_WIDTH * LCD_HEIGHT * 2, bb_size = kBounceBufferPx * 2;
+  const size_t bb_px = kBounceBufferPx, expected = fb_size / bb_size;
+  // ESP-IDF 5.5 layout: ... uint8_t *fbs[3]; uint8_t *bounce_buffer[2]; size_t fb_size; size_t
+  // bb_size; ... int bounce_pos_px; size_t bb_eof_count; size_t expect_eof_count; ...
+  volatile size_t *w = (volatile size_t *)h;
+  const int kWords = 160;
+  int anchor = -1;
+  for (int i = 0; i + 6 < kWords; i++) {
+    if (w[i] == (size_t)fb && w[i + 1] == 0 && w[i + 2] == 0 && w[i + 3] && w[i + 4] &&
+        w[i + 5] == fb_size && w[i + 6] == bb_size) {
+      anchor = i + 6;
+      break;
+    }
+  }
+  int found = -1;
+  if (anchor > 0) {
+    for (int i = anchor + 3; i + 1 < kWords; i++) {
+      const size_t pos = w[i - 2];
+      if (w[i] == expected && pos % bb_px == 0 && pos <= fb_size / 2) {
+        found = i - 1;
+        break;
+      }
+    }
+  }
+  if (found < 0) {
+    Serial.println("[display] feed guard: driver layout not recognised, guard off");
+    return;
+  }
+  // The counter climbs by 48 a frame (about 30 frames a second) and, in this build, never resets.
+  const size_t a = w[found];
+  delay(100);
+  const size_t b = w[found];
+  const size_t climbed = b - a;
+  if (climbed < expected || climbed > expected * 10 || w[found + 1] != expected) {
+    Serial.printf("[display] feed guard: counter check failed (%u), guard off\n", (unsigned)climbed);
+    return;
+  }
+  s_eof_count = &w[found];
+  s_eof_expected = expected;
+  esp_lcd_rgb_panel_event_callbacks_t cbs = {};
+  cbs.on_vsync = on_vsync;
+  if (esp_lcd_rgb_panel_register_event_callbacks(h, &cbs, nullptr) != ESP_OK) {
+    s_eof_count = nullptr;
+    Serial.println("[display] feed guard: callback refused, guard off");
+    return;
+  }
+  Serial.printf("[display] feed guard on (%u buffers a frame)\n", (unsigned)expected);
+}
+
+bool display_feed_guard_on() { return s_eof_count != nullptr; }
+uint32_t display_feed_fixes() { return s_feed_fixes; }
+uint32_t display_late_frames() { return s_late_frames; }
 
 // Average redraw rate since the last call, in screens per minute (one screen = 800 x 480). An idle
 // clock redraws a little each minute; a stuck redraw loop shows up as hundreds.

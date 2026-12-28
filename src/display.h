@@ -21,6 +21,12 @@ void display_set_dimmed(bool dimmed);
 // Screens' worth of pixels redrawn per minute, averaged since the last call (diagnostics).
 float display_draw_rate();
 
+// Screen feed guard (stops the "scraps on the left edge" glitch; see display.cpp). Whether it's
+// running, how many frames it put back in step, and how many frames were short of data, since boot.
+bool display_feed_guard_on();
+uint32_t display_feed_fixes();
+uint32_t display_late_frames();
+
 // Print each redrawn area on serial for the next `ms` (serial command 'f').
 void display_log_flushes(uint32_t ms);
 

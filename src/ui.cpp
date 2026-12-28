@@ -397,6 +397,13 @@ static void format_duration(int64_t minutes, char *out, size_t n) {
     snprintf(out, n, "%d h %d min", (int)(minutes / 60), (int)(minutes % 60));
 }
 
+// A tide height rounded to one decimal for display, so a low just below zero reads
+// "0.0" and not "-0.0".
+static float tide_ft(float h) {
+  const float r = roundf(h * 10) / 10;
+  return r == 0 ? 0.0f : r;
+}
+
 // Compact time for the day lists: "9:32a" / "11:37p", or "09:32" in 24-hour mode.
 static void format_hm_short(int minutes, char *out, size_t n) {
   const int h = minutes / 60, m = minutes % 60;
@@ -448,7 +455,7 @@ static void update_tides() {
     if (isnan(h_now))
       snprintf(buf, sizeof(buf), "%s", n.high ? "Rising" : "Falling");
     else
-      snprintf(buf, sizeof(buf), "%s · %.1f ft now", n.high ? "Rising" : "Falling", h_now);
+      snprintf(buf, sizeof(buf), "%s · %.1f ft now", n.high ? "Rising" : "Falling", tide_ft(h_now));
     set_text(s_tide_state, buf);
     format_duration(n.when - now, dur, sizeof(dur));
     snprintf(buf, sizeof(buf), "%s tide at %s, in %s", n.high ? "High" : "Low", n.label, dur);
@@ -554,7 +561,7 @@ static void update_tides() {
     if (rows[d] >= kPerDay) continue;
     char hm[16];
     format_hm_short(e.hm, hm, sizeof(hm));
-    snprintf(buf, sizeof(buf), "%s %s %.1f", e.high ? "H" : "L", hm, e.height_ft);
+    snprintf(buf, sizeof(buf), "%s %s %.1f", e.high ? "H" : "L", hm, tide_ft(e.height_ft));
     lv_obj_t *l = s_tide_row[d][rows[d]++];
     set_text(l, buf);
     // Highs bright, lows muted; tides already past today are dimmed.
@@ -612,7 +619,7 @@ static void tide_cursor_at(int32_t x) {
     show(s_tide_cursor_dot, false);
     return;
   }
-  snprintf(buf, sizeof(buf), "%s %s · %.1f ft", day, hm, h);
+  snprintf(buf, sizeof(buf), "%s %s · %.1f ft", day, hm, tide_ft(h));
   set_text(s_tide_state, buf);
   const int py = kChartY + kChartPad + inner_h -
                  (int)((lroundf(h * 100) - s_tide_ymin) * inner_h / max<int32_t>(1, s_tide_ymax - s_tide_ymin));
@@ -627,7 +634,7 @@ static void tide_cursor_at(int32_t x) {
     char nhm[16];
     format_hm_short(n.hm, nhm, sizeof(nhm));
     snprintf(buf, sizeof(buf), "%s · %s %.1f ft at %s", n.high ? "Rising" : "Falling", n.high ? "high" : "low",
-             n.height_ft, nhm);
+             tide_ft(n.height_ft), nhm);
     set_text(s_tide_next, buf);
   } else {
     set_text(s_tide_next, "");

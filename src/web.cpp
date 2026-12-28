@@ -270,6 +270,9 @@ static void add_state(JsonDocument &d) {
   d["heap"] = ESP.getFreeHeap() / 1024;
   d["heapMin"] = ESP.getMinFreeHeap() / 1024;  // lowest since boot (weather downloads dip it)
   d["drawRate"] = roundf(display_draw_rate() * 10) / 10;  // screens redrawn per minute, since last ask
+  d["feedGuard"] = display_feed_guard_on();  // screen feed guard running (display.cpp)
+  d["feedFixes"] = display_feed_fixes();     // frames it put back in step since boot
+  d["lateFrames"] = display_late_frames();   // frames short of data since boot
   d["lux"] = roundf(light_lux() * 10) / 10;               // room light (0 without a sensor)
   d["backlight"] = display_get_brightness();              // current backlight %
   d["night"] = nightmode_is_night();

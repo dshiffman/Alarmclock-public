@@ -127,6 +127,21 @@ the serial monitor to list what's being redrawn. Next step after that would be r
 framework with the RGB interrupt kept in internal RAM (CONFIG_LCD_RGB_ISR_IRAM_SAFE), so flash
 writes (the alarm state is saved once a minute) can't stall the screen output.
 
+December: the scraps came back, always along the left edge of the screen, within about half an
+hour of a power-up. Cause found in the screen driver's source (ESP-IDF 5.5.5, which this
+framework builds with CONFIG_LCD_RGB_RESTART_IN_VSYNC on): the panel is fed through two small
+bounce buffers that take turns, chosen by a running count of "buffer done" signals, and with
+that setting the count is never reset. One missed signal (two arriving as one while interrupts
+are held off, for example during a flash write) leaves it off by one for good, so the chip
+refills the buffer the panel is reading and the first few dozen pixels of every 10th line show
+stale data. Only a restart reset the count. Fix (recent, still being tested over a longer run):
+the clock zeroes the count at the end of every frame, as the driver does without that setting.
+The diagnostics report (`d`, or a 3-second hold) has a "Screen feed" line: "guard on", how many
+frames it put back in step ("fixes") and how many frames were short of data ("late frames"; 1
+just after start-up is normal). The same numbers are `feedGuard`, `feedFixes` and `lateFrames`
+in /api/state. If the serial log at start-up says "guard off" instead of
+`[display] feed guard on (48 buffers a frame)`, the fix isn't running.
+
 At this point all the hardware is tested.
 
 ## 3. Power cuts (no battery)
