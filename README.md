@@ -58,11 +58,11 @@ When the parts arrive, follow the [first power-up checklist](docs/bring-up.md): 
 | M3 x 6 mm pan-head screws (2) | For the USB-C panel socket, if your cable doesn't come with screws (M2.5 is too small) | $1 (sold in packs) |
 | Screws: 10x M2.5 x 8 mm flat-head (countersunk) machine screws, and 10 heat-set brass inserts, M2.5 "Long" (initeq M2.5-0.45 Long: 4.37 mm across, 5.56 mm long) | For the printed case: 4 hold the board, 4 the back cover, 2 the sensor pod | $3 (sold in kits, $10-15 each) |
 | Flat right-angle USB-C male to panel-mount USB-C female cable, 30 cm (JSADZKJ "Ultra-Thin USB 3.1 Type C to C Panel Mount Screw Cable", Amazon B0FQNPK1SQ) | From the board's USB-C port to a screw-on socket in the back cover. Carries data, so uploads still work | $10 |
-| USB-C power supply (5 V, 2 A) | Free if you have a spare phone charger | $8-10 |
+| USB-C power supply (5 V, 2 A) | Free if you have a spare phone charger | $6 (a pack of 2 is about $12) |
 | PETG (or PLA) filament, about 190 g | The shell, back cover, sensor pod and base (about 150 cm³ of plastic) | $4 (a 1 kg spool is about $20) |
 | Base weights and feet: 24 stick-on 1/4 oz wheel weights, 4 rubber feet, double-sided foam tape or Velcro | Keep the clock from tipping back when you tap the screen (see [Case](#case)) | $3-4 (sold in packs, $15-20 together) |
 
-**What it costs.** One clock's worth of parts comes to about **$75-80** without the two optional sensors, or about **$100-105** with the light and CO2 sensors. The CO2 sensor is the biggest single extra. The screws, inserts, perfboard, leads, filament and weights are sold in packs, so buying all of those from scratch costs more up front, and so do the temperature and light sensors, which come in packs of three. Expect to spend about $80-100 more than one clock's share, most of it left over for a second clock or the next project.
+**What it costs.** One clock's worth of parts comes to about **$75** without the two optional sensors, or about **$100** with the light and CO2 sensors. The CO2 sensor is the biggest single extra. The screws, inserts, perfboard, leads, filament and weights are sold in packs, so buying all of those from scratch costs more up front, and so do the temperature and light sensors (packs of three) and power supplies (packs of two). Expect to spend about $85-105 more than one clock's share, most of it left over for a second clock or the next project.
 
 These are US prices from sellers like Amazon, with delivery in a day or two. Most of the same parts, especially the small sensor boards, screws and leads, cost noticeably less from overseas sellers if you're willing to wait a few weeks for them to arrive.
 
