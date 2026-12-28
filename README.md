@@ -48,17 +48,23 @@ All of this runs on the real board, in the printed case.
 When the parts arrive, follow the [first power-up checklist](docs/bring-up.md): it brings the clock up one piece at a time, using the built-in hardware check screen (hold a finger on the clock for 3 seconds).
 
 
-| Part | Notes | Approx. |
+| Part | Notes | Per clock, approx. |
 |---|---|---|
 | Freenove ESP32-S3 Display **FNK0115Q**: "5.0-Inch IPS C-Touch" | 800x480 IPS, capacitive touch, speaker amp built in, speaker included | $40 |
-| SHT41 or SHT31 breakout (e.g. GY-SHT41-D, GY-SHT31-D) | Temperature/humidity. The clock uses whichever one it finds; they're about equally good. (An AM2302 on IO11 also works.) | $4-10 |
-| BH1750 light sensor board (GY-302) | Optional. Night mode follows the room going dark, and brightness follows the room light. Without it, night mode uses fixed hours | $2 |
+| SHT41 or SHT31 breakout (e.g. GY-SHT41-D, GY-SHT31-D) | Temperature/humidity. The clock uses whichever one it finds; they're about equally good. (An AM2302 on IO11 also works.) | $4-10 each (often sold in packs of 2 or 3) |
+| BH1750 light sensor board (GY-302) | Optional. Night mode follows the room going dark, and brightness follows the room light. Without it, night mode uses fixed hours | $2-3 each (often sold in packs of 3) |
 | SCD41 CO2 sensor board (e.g. Teyleten) | Optional. 3.3 V only. Shows a reminder when the room gets stuffy | $15-25 |
-| Small piece of perfboard, two 2x4 male headers, female Dupont leads | The sensor hub: shares 3V3, GND, SDA and SCL with up to four sensors ([layout](docs/hub-perfboard.png)) | |
-| M3 x 6 mm pan-head screws (2) | For the USB-C panel socket, if your cable doesn't come with screws (M2.5 is too small) | |
-| Screws: 10x M2.5 x 8 mm flat-head (countersunk) machine screws, and 10 heat-set brass inserts, M2.5 "Long" (initeq M2.5-0.45 Long: 4.37 mm across, 5.56 mm long) | For the printed case: 4 hold the board, 4 the back cover, 2 the sensor pod | |
+| Small piece of perfboard, two 2x4 male headers, female Dupont leads | The sensor hub: shares 3V3, GND, SDA and SCL with up to four sensors ([layout](docs/hub-perfboard.png)) | $2 (sold in packs, about $20) |
+| M3 x 6 mm pan-head screws (2) | For the USB-C panel socket, if your cable doesn't come with screws (M2.5 is too small) | $1 (sold in packs) |
+| Screws: 10x M2.5 x 8 mm flat-head (countersunk) machine screws, and 10 heat-set brass inserts, M2.5 "Long" (initeq M2.5-0.45 Long: 4.37 mm across, 5.56 mm long) | For the printed case: 4 hold the board, 4 the back cover, 2 the sensor pod | $3 (sold in kits, $10-15 each) |
 | Flat right-angle USB-C male to panel-mount USB-C female cable, 30 cm (JSADZKJ "Ultra-Thin USB 3.1 Type C to C Panel Mount Screw Cable", Amazon B0FQNPK1SQ) | From the board's USB-C port to a screw-on socket in the back cover. Carries data, so uploads still work | $10 |
-| USB-C power supply (5 V, 2 A) | | |
+| USB-C power supply (5 V, 2 A) | Free if you have a spare phone charger | $8-10 |
+| PETG (or PLA) filament, about 190 g | The shell, back cover, sensor pod and base (about 150 cm³ of plastic) | $4 (a 1 kg spool is about $20) |
+| Base weights and feet: 24 stick-on 1/4 oz wheel weights, 4 rubber feet, double-sided foam tape or Velcro | Keep the clock from tipping back when you tap the screen (see [Case](#case)) | $3-4 (sold in packs, $15-20 together) |
+
+**What it costs.** One clock's worth of parts comes to about **$75-85** without the two optional sensors, or about **$90-110** with the light and CO2 sensors. The CO2 sensor is the biggest single extra. The screws, inserts, perfboard, leads, filament and weights are sold in packs, so buying all of those from scratch costs more up front, and so do sensor boards that come in packs of two or three. Expect to spend about $75-100 more than one clock's share, most of it left over for a second clock or the next project.
+
+These are US prices from sellers like Amazon, with delivery in a day or two. Most of the same parts, especially the small sensor boards, screws and leads, cost noticeably less from overseas sellers if you're willing to wait a few weeks for them to arrive.
 
 ### Power cuts
 
