@@ -130,6 +130,10 @@ First press the 10 heat-set inserts in with a soldering iron at about 200 to 230
 7. Slide the sensor hub into its holder in the middle of the back cover, headers facing up, until it hits the stop and the two latch arms click over its end. ([picture](docs/hub-holder.png))
 8. Plug everything in, then close the back with four screws into the corner inserts. The cover fits either way round, so check it: the USB-C socket and the sensor pod go at the **bottom**, the speaker grille near the top, and the two small fingers inside the cover sit just behind the light sensor under the top slot.
 
+![Inside the finished clock: the shell with the display board and speaker at the top, the back cover below it with the CO2 sensor, the sensor hub and the USB-C power lead](docs/photos/inside-clock-2026-12-28.jpg)
+
+*Inside the finished clock, back cover off: the display board and speaker in the shell (top), and the back cover (bottom) with the CO2 sensor in its holder, the sensor hub in the middle and the flat USB-C lead to the power socket.*
+
 The clock stands upright in the base. The IPS screen reads fine at an angle, so it doesn't need a tilt. On its own the clock is light (about 250 g) and only 46 mm deep, so under 1 N at the top of the screen would tip it back, and a firm tap is 2 to 3 N. The base's foot and about 150 g of steel raise that to about 3 N at the very top of the screen and 5 N in the middle. Stick the wheel weights into the pocket in the base floor (the clock covers them), stick four rubber feet on its corners, and hold the clock in it with two small pieces of double-sided foam tape or Velcro.
 
 ## Building and flashing
