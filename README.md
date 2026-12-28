@@ -2,6 +2,8 @@
 
 A bedside clock with a large touchscreen. It shows the time, indoor temperature and humidity, outside weather, and sunrise and sunset. Double-tap it to see the tides. At night it dims to a faint amber clock, and a tap brightens it so you can read it. It runs on an ESP32-S3 display board, needs no app or account, and sets its time over WiFi.
 
+![The finished clock in its printed case](docs/photos/finished-clock-2026-12-28.jpg)
+
 | Day | Night | Double-tap: tides |
 |---|---|---|
 | ![Day screen](docs/preview.png) | ![Night screen](docs/preview-night.png) | ![Tide screen](docs/preview-tides.png) |
